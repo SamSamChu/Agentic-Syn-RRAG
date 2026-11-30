@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 sonnet_4_5 = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
 opus_4_5 = "us.anthropic.claude-opus-4-5-20251101-v1:0"
 sota_model = init_chat_model(
-    model=os.getenv("SOTA_MODEL", "gemini-2.5-pro"), #"gemini-3.1-pro-preview", #opus_4_5, #"gemini-2.5-pro", # Specify any OpenRouter model ID
+    model=os.getenv("SOTA_MODEL", "gpt-5.5"), #"gemini-3.1-pro-preview", #opus_4_5, #"gpt-5.5", # Specify any OpenRouter model ID
     model_provider="openai",             # OpenRouter uses the OpenAI-compatible provider
     api_key=os.getenv("SOTA_API_KEY"),
     base_url=os.getenv("SOTA_BASE_URL", "https://www.litellm.org/"),
@@ -49,7 +49,7 @@ sota_model = init_chat_model(
 )
 #after feb2026
 rerank_llm = init_chat_model(
-    model=os.getenv("RERANK_MODEL", "gemini-2.5-flash"), # Specify any OpenRouter model ID
+    model=os.getenv("RERANK_MODEL", "gpt-5.5"), # Specify any OpenRouter model ID
     model_provider="openai",             # OpenRouter uses the OpenAI-compatible provider
     api_key=os.getenv("RERANK_API_KEY"),
     base_url=os.getenv("RERANK_BASE_URL", "https://www.litellm.org/"),

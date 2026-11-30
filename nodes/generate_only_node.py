@@ -29,7 +29,7 @@ rate_limiter = rate_limiters.InMemoryRateLimiter(
 )
 
 sota_model = init_chat_model(
-    model=os.getenv("SOTA_MODEL", "gemini-2.5-pro"),#"gemini-3.1-pro-preview", #opus_4_5, #"gemini-2.5-pro", # Specify any OpenRouter model ID
+    model=os.getenv("SOTA_MODEL", "gpt-5.5"),#"gemini-3.1-pro-preview", #opus_4_5, #"gpt-5.5", # Specify any OpenRouter model ID
     model_provider="openai",             # OpenRouter uses the OpenAI-compatible provider
     api_key=os.getenv("SOTA_API_KEY"),
     base_url=os.getenv("SOTA_BASE_URL", "https://www.litellm.org/"),
