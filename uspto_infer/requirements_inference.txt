@@ -1,0 +1,9 @@
+# Install a CUDA-enabled PyTorch build separately before this file.
+# The correct PyTorch wheel index depends on the GPU node's driver/CUDA support.
+
+transformers==4.56.1
+datasets==4.0.0
+accelerate==1.10.1
+safetensors==0.6.2
+rdkit==2025.9.6
+tqdm==4.67.1
