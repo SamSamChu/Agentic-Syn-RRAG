@@ -15,7 +15,7 @@ from datetime import datetime
 ##define the generation part
 import asyncio
 from mcp.types import Notification
-from OSCAR_main import create_chemistry_app
+from syn_rrag_main import create_chemistry_app
 import logging
 
 ##Basic log configuration: INFO level, includes timestamp, module name, level, and message
