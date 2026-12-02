@@ -593,9 +593,10 @@ python run_app.py \
 ## Citation
 
 Please cite the paper and this repository when using the code, evaluation data, or examples.
+```bibtex
 @article{
 zhu_2026_synrrag,
-author = {Shan Zhu  and Xin Chen  and Pinqi Wang  and Quan Jiang  and Mengzhu Li  and Qimeng Wang  and Guoyun Zhao  and Wei Chen  and Yiqiang Zhan  and Yuan Qi  and Fenglei Cao  and Li-Cheng Xu },
+author = {Shan Zhu and Xin Chen and Pinqi Wang and Quan Jiang and Mengzhu Li and Qimeng Wang and Guoyun Zhao and Wei Chen and Yiqiang Zhan and Yuan Qi and Fenglei Cao and Li-Cheng Xu },
 title = {A language-model framework for diverse and executable synthesis planning through reaction-state search},
 journal = {ChemRxiv},
 volume = {2026},
@@ -606,6 +607,7 @@ doi = {10.26434/chemrxiv.15008409/v2},
 URL = {https://chemrxiv.org/doi/abs/10.26434/chemrxiv.15008409/v2},
 eprint = {https://chemrxiv.org/doi/pdf/10.26434/chemrxiv.15008409/v2},
 }
+```
 
 
 
