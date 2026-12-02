@@ -7,7 +7,7 @@ USPTO-50K SFT model. It does not depend on LLaMA-Factory, DeepSpeed, the trainin
 
 - `inference_uspto50k.py`: multi-GPU data-parallel beam-search inference.
 - `merge_and_score_uspto50k.py` (merge and score): rank-output validation, ordered merge, atom-map removal, and basic Top-k accuracy.
-- `evaluate_oscar_jsonl_reactant_metrics.py`: original OSCAR reactant metrics,
+- `evaluate_jsonl_reactant_metrics.py`: original syn_rrag reactant metrics,
   adapted to consume the infer JSONL directly.
 - `run_eval.sh`: runs historical 10-beam inference followed by Top-k scoring.
 - `data/test_50k_class.json`: 10,014 records: 5,007 retrosynthesis and 5,007 forward prediction.
@@ -19,7 +19,7 @@ The bundled test set uses the original fields `instruction`, `output`, and `Task
 This copy uses the generation path from `../llama_uspto50k/infer.py`: the same chat-template
 call, left padding, no input truncation, `GenerationConfig` construction and overrides,
 `use_model_defaults=False`, deterministic beam search, and decoding before the first EOS. It
-keeps the infer JSONL schema and the independent scoring and OSCAR metric tools.
+keeps the infer JSONL schema and the independent scoring and syn_rrag metric tools.
 
 An outer batch is requested at size 8. If that batch raises CUDA OOM, it is retried recursively
 as 8 -> 4 -> 2 -> 1 while preserving sample and beam order. Batches that fit at size 8 remain
@@ -113,20 +113,20 @@ The merged prediction format remains:
 `token_count` and `truncated` are intentionally not added. Candidate order in
 `predicted_answer` is the beam rank.
 
-## OSCAR reactant metrics
+## syn_rrag reactant metrics
 
 Run the adapted original evaluator directly on the merged infer JSONL:
 
 ```bash
-python evaluate_oscar_jsonl_reactant_metrics.py \
+python evaluate_jsonl_reactant_metrics.py \
   --predictions runs/<run>/top10/predictions_merged.jsonl \
   --task-type Retro \
-  --output_prefix runs/<run>/top10/oscar_reactant_metrics
+  --output_prefix runs/<run>/top10/syn_rrag_reactant_metrics
 ```
 
 The default gold file is `data/test_50k_class.json`. The adapter only maps
 `predicted_answer` to ranked candidates in memory; it does not rewrite the inference output.
-The historical OSCAR `index/product/candidates[*].smiles` format remains accepted.
+The historical syn_rrag `index/product/candidates[*].smiles` format remains accepted.
 
 Use `--skip_scaffold` for a quick accuracy/validity check. Omit it for the complete scaffold
 and `all_checks` metrics.

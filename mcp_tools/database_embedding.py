@@ -22,7 +22,6 @@ logger = logging.getLogger(__name__)
 
 embedding_lock = asyncio.Lock()
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# pretrain_model_path = "/inspire/ssd/tenant_predefaa-9a1b-4522-bb10-8850f313be13/global_user/1989-chenxin/OSCAR_agentic/pretrained_classification_model"
 pretrain_model_path = os.path.join(_BASE_DIR, 'pretrained_classification_model')
 rxnemb = RXNEMB(pretrained_model_path=pretrain_model_path, model_type="classifier")
 

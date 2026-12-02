@@ -49,11 +49,11 @@ The runtime supports:
 
 ```text
 .
-├── OSCAR_main.py                         # LangGraph workflow construction
+├── syn_rrag_main.py                         # LangGraph workflow construction
 ├── run_app.py                            # Benchmark, sharding, and ablation runner
 ├── predict_target_mols.py                # Product-only Top-k inference
-├── OSCAR_generate_only_native_gpt.py     # Native-LLM Top-1 baseline
-├── OSCAR_generate_only_native_gpt_top10.py  # Native-LLM Top-10 baseline
+├── syn_rrag_generate_only_native_gpt.py     # Native-LLM Top-1 baseline
+├── syn_rrag_generate_only_native_gpt_top10.py  # Native-LLM Top-10 baseline
 ├── nodes/
 │   ├── rag_node.py                       # Retrieval, reranking, refinement, condition shortlist
 │   ├── rag_node_simple.py                # Retrieval without semantic reranking
@@ -81,7 +81,7 @@ The runtime supports:
 ├── uspto_infer/                          # USPTO-50K HF inference and scoring
 │   ├── inference_uspto50k.py             # Multi-GPU beam-search inference
 │   ├── merge_and_score_uspto50k.py       # Ordered merge and Top-k accuracy
-│   ├── evaluate_oscar_jsonl_reactant_metrics.py
+│   ├── evaluate_jsonl_reactant_metrics.py
 │   ├── run_eval.sh                       # Inference, then scoring
 │   └── README.md                         # Flags, JSONL schema, model handoff
 ├── pretrained_classification_model/
@@ -154,8 +154,6 @@ Agentic-Syn-RRAG/
 
 `data/` is the retrieval corpus: reaction records in `offline_reaction_database.json`, plus a FAISS index and index map built from `s_reactants>>s_products`. Each record is one patent reaction (SMILES, reagents/solvents, and experimental procedure).
 
-The WIPO SFT checkpoint and RXNGraphormer weights (`pretrained_classification_model/model/`) are on ModelScope at [justcoins/Syn-RRAG-Checkpoints](https://modelscope.cn/models/justcoins/Syn-RRAG-Checkpoints/files):
-
 ```bash
 pip install modelscope-hub
 
@@ -172,7 +170,8 @@ ms-hub download justcoins/Syn-RRAG-Checkpoints \
   --max-workers 8
 ```
 
-The reaction database, FAISS index, and index map are in the same [Syn-RRAG-Checkpoints](https://modelscope.cn/models/justcoins/Syn-RRAG-Checkpoints/files) files. Extract them into `data/`.
+The WIPO SFT checkpoint and RXNGraphormer weights (`pretrained_classification_model/model/`) are on ModelScope at [justcoins/Syn-RRAG-Checkpoints](https://modelscope.cn/models/justcoins/Syn-RRAG-Checkpoints/files):
+
 
 `syn-rrag-wipo` is the WIPO multi-task SFT. Pass `--model_path ./checkpoints/syn-rrag-wipo` to `local_llm_mcp.py`.
 
@@ -243,7 +242,8 @@ Agentic-Syn-RRAG/checkpoints/
 └── syn-rrag-uspto50/                  # ModelScope; not in git
 ```
 
-To skip WIPO training and only run USPTO, download `syn-rrag-wipo` from [Syn-RRAG-Checkpoints](https://modelscope.cn/models/justcoins/Syn-RRAG-Checkpoints/files) and point `uspto_50k_class.yaml` at that folder. Download `syn-rrag-uspto50` from the same files page into `checkpoints/syn-rrag-uspto50/` and pass it to `uspto_infer/run_eval.sh`. Retrieval assets (`data/`, RXNGraphormer) are not required for SFT training.
+
+To skip WIPO training and only run USPTO, download `syn-rrag-wipo` from [justcoins/Syn-RRAG-Checkpoints](https://www.modelscope.cn/models/justcoins/Syn-RRAG-Checkpoints) and point `uspto_50k_class.yaml` at that folder. Download `syn-rrag-uspto50` from the same repo into `checkpoints/syn-rrag-uspto50/` and pass it to `uspto_infer/run_eval.sh`. Retrieval assets (`data/`, RXNGraphormer) are not required for SFT training.
 
 Patent HTML is turned into structured reaction records with [`train_examples/data_prep/demo.ipynb`](./train_examples/data_prep/demo.ipynb). Those records are then converted into SFT QA pairs (retrosynthesis, forward prediction, and condition prediction) by [`train_examples/data_prep/QA_construct_demo.py`](./train_examples/data_prep/QA_construct_demo.py).
 
@@ -444,17 +444,18 @@ conda activate syn-rrag-train
 cd $LF_ROOT
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 FORCE_TORCHRUN=1 \
   llamafactory-cli train uspto_50k_class.yaml \
-  model_name_or_path=saves/llama3-8b-full/wipo
+  model_name_or_path=saves/llama3-8b-full/wipo \
+  output_dir=saves/llama3-8b/uspto-50k
 ```
 
 #### Step 4 — USPTO-50K evaluation
 
 ```bash
-conda activate syn-rrag-train
+conda activate train
 cd /path/to/Agentic-Syn-RRAG/uspto_infer
 bash run_eval.sh \
   --model /path/to/checkpoints/syn-rrag-uspto50 \
-  --output-dir ./runs_oscar/syn_rrag_top10 \
+  --output-dir ./runs/syn_rrag_top10 \
   --gpus 0 \
   --num-processes 1 \
   --top-k 10 \
@@ -468,13 +469,13 @@ bash run_eval.sh \
   --no-use-model-defaults \
   --decode-until-eos
 
-mkdir -p ./runs_oscar/syn_rrag_top10/top10/validation
+mkdir -p ./runs/syn_rrag_top10/top10/validation
 
-python evaluate_oscar_jsonl_reactant_metrics.py \
-  --predictions ./runs_oscar/syn_rrag_top10/top10/predictions_merged.jsonl \
+python evaluate_jsonl_reactant_metrics.py \
+  --predictions ./runs/syn_rrag_top10/top10/predictions_merged.jsonl \
   --task-type Retro \
   --num_workers 8 \
-  --output_prefix ./runs_oscar/syn_rrag_top10/top10/validation/oscar_metrics_full
+  --output_prefix ./runs/syn_rrag_top10/top10/validation/syn_rrag_metrics_full
 ```
 
 ## Benchmark and evaluation
@@ -556,19 +557,19 @@ These files are the saved 150-target displays and the wet-lab Top-10 run. API me
 
 Both scripts ask the configured main model for a protocol without the local SFT generator or retrieval. They use `SOTA_MODEL`, `SOTA_API_KEY`, and `SOTA_BASE_URL` from `.env`.
 
-`OSCAR_generate_only_native_gpt.py` requests one pathway and sends `reasoning_effort="high"`. The runner writes concatenated JSON records to a `.csv`-named file and a pickle stream. The input CSV uses the same columns as `run_app.py`.
+`syn_rrag_generate_only_native_gpt.py` requests one pathway and sends `reasoning_effort="high"`. The runner writes concatenated JSON records to a `.csv`-named file and a pickle stream. The input CSV uses the same columns as `run_app.py`.
 
 ```bash
-python OSCAR_generate_only_native_gpt.py \
+python syn_rrag_generate_only_native_gpt.py \
   -f ./evaluate/test_150.csv \
   -s ./native/gpt55_top1/model \
   -p ./native/gpt55_top1/run
 ```
 
-`OSCAR_generate_only_native_gpt_top10.py` requests ten ranked pathways, diverse in reactants first and then in reagents. It sends `reasoning_effort="max"` and stores the JSON list under `recipes` in `full_recipe`.
+`syn_rrag_generate_only_native_gpt_top10.py` requests ten ranked pathways, diverse in reactants first and then in reagents. It sends `reasoning_effort="max"` and stores the JSON list under `recipes` in `full_recipe`.
 
 ```bash
-python OSCAR_generate_only_native_gpt_top10.py \
+python syn_rrag_generate_only_native_gpt_top10.py \
   -f ./evaluate/test_150.csv \
   -s ./native/gpt55_top10/model \
   -p ./native/gpt55_top10/run
@@ -592,6 +593,20 @@ python run_app.py \
 ## Citation
 
 Please cite the paper and this repository when using the code, evaluation data, or examples.
+@article{
+zhu_2026_synrrag,
+author = {Shan Zhu  and Xin Chen  and Pinqi Wang  and Quan Jiang  and Mengzhu Li  and Qimeng Wang  and Guoyun Zhao  and Wei Chen  and Yiqiang Zhan  and Yuan Qi  and Fenglei Cao  and Li-Cheng Xu },
+title = {A language-model framework for diverse and executable synthesis planning through reaction-state search},
+journal = {ChemRxiv},
+volume = {2026},
+number = {1130},
+pages = {},
+year = {2026},
+doi = {10.26434/chemrxiv.15008409/v2},
+URL = {https://chemrxiv.org/doi/abs/10.26434/chemrxiv.15008409/v2},
+eprint = {https://chemrxiv.org/doi/pdf/10.26434/chemrxiv.15008409/v2},
+}
+
 
 
 ## License

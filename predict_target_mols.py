@@ -17,7 +17,7 @@ from mcp.types import Notification
 from rdkit import Chem
 from tenacity import AsyncRetrying, stop_after_attempt, wait_exponential
 
-from OSCAR_main import create_chemistry_app
+from syn_rrag_main import create_chemistry_app
 from run_app import (
     _extract_recipe_from_report,
     _fallback_recipe_from_local_pathway,
