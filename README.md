@@ -208,7 +208,7 @@ conda activate syn-rrag-train
 pip install .
 pip install -r ../requirements.txt \
   --extra-index-url https://download.pytorch.org/whl/cu128
-pip install pyarrow==25.0.1 antlr4-python3-runtime==4.9.3
+pip install pyarrow==25.0.1 antlr4-python3-runtime==4.9.3 rdkit
 ```
 
 ```bash
