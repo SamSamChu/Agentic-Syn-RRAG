@@ -208,10 +208,11 @@ conda activate syn-rrag-train
 pip install .
 pip install -r ../requirements.txt \
   --extra-index-url https://download.pytorch.org/whl/cu128
+pip install pyarrow==25.0.1 antlr4-python3-runtime==4.9.3
 ```
 
 ```bash
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+python -c "import numpy, pyarrow, torch; from trl import DPOTrainer; print(numpy.__version__, pyarrow.__version__, torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
 ```
 
 **3. Base model, jsonl, and optional USPTO weights**
@@ -402,22 +403,14 @@ export LF_ROOT=/path/to/Agentic-Syn-RRAG/train_examples/LlamaFactory
 
 #### Step 1 — WIPO multi-task full SFT (4 GPUs)
 
-Edit `wipo_multi_task_full.yaml`:
-
-```yaml
-model_name_or_path: $BASE                    # Unsloth Llama-3-8B-Instruct base
-output_dir: saves/llama3-8b-full/wipo        # USPTO stage loads this path
-learning_rate: 3.0e-5                        # 2e-5 to 5e-5; 3e-5 is an example
-```
-
 Confirm `dataset_dir: wipo_data` and that `wipo_data/train.jsonl` and `valid.jsonl` are in place.
 
 ```bash
-conda activate syn-rrag-train
-cd $LF_ROOT
-bash train_wipo.sh 2>&1 | tee train_wipo.log
-# equivalent:
-# CUDA_VISIBLE_DEVICES=0,1,2,3 FORCE_TORCHRUN=1 llamafactory-cli train wipo_multi_task_full.yaml
+CUDA_VISIBLE_DEVICES=0,1,2,3 FORCE_TORCHRUN=1 \
+  llamafactory-cli train wipo_multi_task_full.yaml \
+  model_name_or_path=/你的/unsloth/llama-3-8b-Instruct绝对路径 \
+  output_dir=saves/llama3-8b-full/wipo \
+  learning_rate=3.0e-5
 ```
 
 #### Step 2 — WIPO evaluation
@@ -451,7 +444,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 FORCE_TORCHRUN=1 \
 #### Step 4 — USPTO-50K evaluation
 
 ```bash
-conda activate train
+conda activate syn-rrag-train
 cd /path/to/Agentic-Syn-RRAG/uspto_infer
 bash run_eval.sh \
   --model /path/to/checkpoints/syn-rrag-uspto50 \
